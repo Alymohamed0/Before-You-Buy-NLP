@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+**/resources/translation_model_big/model.safetensors
+*.part
+.ipynb_checkpoints/

@@ -1,0 +1,65 @@
+{
+  "seed": 2026,
+  "generated_with": "scikit-learn 1.7.2 StratifiedGroupKFold",
+  "test_brands": [
+    "august",
+    "beats",
+    "bose",
+    "soundpeats",
+    "sportop",
+    "tecknet",
+    "tozo"
+  ],
+  "development_folds": [
+    [
+      "avantree",
+      "donerton",
+      "golrex",
+      "iluv",
+      "picun",
+      "unbranded"
+    ],
+    [
+      "aftershokz",
+      "beartwo",
+      "beben",
+      "bmanl",
+      "comexion",
+      "kinivo",
+      "logitech",
+      "motast",
+      "phaiser",
+      "samsung",
+      "unisar",
+      "ziuty"
+    ],
+    [
+      "besign",
+      "bluedio",
+      "jabra",
+      "kvidio",
+      "mee",
+      "movssou",
+      "occiam",
+      "otium",
+      "senso",
+      "sony",
+      "tagry",
+      "tribit"
+    ],
+    [
+      "audio-technica",
+      "blueparrott",
+      "bluephonic",
+      "bohm",
+      "gonovate",
+      "jaybird",
+      "jbl",
+      "kurdene",
+      "lg",
+      "plantronics",
+      "soundcore",
+      "zihnic"
+    ]
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "seed": 2026,
+  "source_reviews": 9626,
+  "usable_reviews": 9622,
+  "development": {
+    "reviews": 7591,
+    "brands": [
+      "aftershokz",
+      "audio-technica",
+      "avantree",
+      "beartwo",
+      "beben",
+      "besign",
+      "bluedio",
+      "blueparrott",
+      "bluephonic",
+      "bmanl",
+      "bohm",
+      "comexion",
+      "donerton",
+      "golrex",
+      "gonovate",
+      "iluv",
+      "jabra",
+      "jaybird",
+      "jbl",
+      "kinivo",
+      "kurdene",
+      "kvidio",
+      "lg",
+      "logitech",
+      "mee",
+      "motast",
+      "movssou",
+      "occiam",
+      "otium",
+      "phaiser",
+      "picun",
+      "plantronics",
+      "samsung",
+      "senso",
+      "sony",
+      "soundcore",
+      "tagry",
+      "tribit",
+      "unbranded",
+      "unisar",
+      "zihnic",
+      "ziuty"
+    ],
+    "products": 65
+  },
+  "test": {
+    "reviews": 2031,
+    "brands": [
+      "august",
+      "beats",
+      "bose",
+      "soundpeats",
+      "sportop",
+      "tecknet",
+      "tozo"
+    ],
+    "products": 13
+  },
+  "validation_macro_f1": {
+    "Balanced baseline": 0.6125700435378095,
+    "Word and character TF-IDF": 0.5748563003084847,
+    "TF-IDF and sentiment cues": 0.5621144530094608,
+    "TF-IDF and sentiment cues, balanced": 0.6065842454233502,
+    "All features": 0.5852330887007097,
+    "All features, balanced": 0.6284424159038142,
+    "Paper-style baseline": 0.5462246091543487
+  },
+  "winner": "All features, balanced",
+  "test_metrics": {
+    "Paper-style baseline": {
+      "accuracy": 0.8202855736090596,
+      "macro_f1": 0.5704473244267746,
+      "macro_precision": 0.713272273502939,
+      "macro_recall": 0.5503592825344935,
+      "per_class": {
+        "Negative": {
+          "precision": 0.7551724137931034,
+          "recall": 0.5855614973262032,
+          "f1": 0.6596385542168675,
+          "support": 374
+        },
+        "Neutral": {
+          "precision": 0.5483870967741935,
+          "recall": 0.08673469387755102,
+          "f1": 0.14977973568281938,
+          "support": 196
+        },
+        "Positive": {
+          "precision": 0.8362573099415205,
+          "recall": 0.9787816563997263,
+          "f1": 0.9019236833806371,
+          "support": 1461
+        }
+      },
+      "confusion_matrix": [
+        [
+          219,
+          8,
+          147
+        ],
+        [
+          46,
+          17,
+          133
+        ],
+        [
+          25,
+          6,
+          1430
+        ]
+      ]
+    },
+    "Balanced baseline": {
+      "accuracy": 0.7971442639094042,
+      "macro_f1": 0.63174081175909,
+      "macro_precision": 0.6228743325392921,
+      "macro_recall": 0.6422929323555694,
+      "per_class": {
+        "Negative": {
+          "precision": 0.6463414634146342,
+          "recall": 0.7085561497326203,
+          "f1": 0.6760204081632653,
+          "support": 374
+        },
+        "Neutral": {
+          "precision": 0.3055555555555556,
+          "recall": 0.336734693877551,
+          "f1": 0.3203883495145631,
+          "support": 196
+        },
+        "Positive": {
+          "precision": 0.9167259786476868,
+          "recall": 0.8815879534565366,
+          "f1": 0.8988136775994418,
+          "support": 1461
+        }
+      },
+      "confusion_matrix": [
+        [
+          265,
+          60,
+          49
+        ],
+        [
+          62,
+          66,
+          68
+        ],
+        [
+          83,
+          90,
+          1288
+        ]
+      ]
+    },
+    "All features, balanced": {
+      "accuracy": 0.8089611029049729,
+      "macro_f1": 0.6390913923536298,
+      "macro_precision": 0.6300644400878715,
+      "macro_recall": 0.6507231789486375,
+      "per_class": {
+        "Negative": {
+          "precision": 0.6612529002320185,
+          "recall": 0.7620320855614974,
+          "f1": 0.7080745341614907,
+          "support": 374
+        },
+        "Neutral": {
+          "precision": 0.30569948186528495,
+          "recall": 0.3010204081632653,
+          "f1": 0.30334190231362473,
+          "support": 196
+        },
+        "Positive": {
+          "precision": 0.9232409381663113,
+          "recall": 0.8891170431211499,
+          "f1": 0.9058577405857741,
+          "support": 1461
+        }
+      },
+      "confusion_matrix": [
+        [
+          285,
+          45,
+          44
+        ],
+        [
+          73,
+          59,
+          64
+        ],
+        [
+          73,
+          89,
+          1299
+        ]
+      ]
+    }
+  },
+  "macro_f1_delta_95_ci": [
+    0.023822041356667767,
+    0.12344619205156893
+  ],
+  "balanced_baseline_delta_95_ci": [
+    -0.014941784017715587,
+    0.048604315886648645
+  ]
+}
