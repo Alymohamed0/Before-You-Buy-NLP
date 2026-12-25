@@ -6,3 +6,7 @@ __pycache__/
 **/resources/translation_model_big/model.safetensors
 *.part
 .ipynb_checkpoints/
+
+.runtime/
+.venv/
+models/**/model.safetensors

@@ -26,7 +26,7 @@ from sklearn.naive_bayes import MultinomialNB
 from sklearn.preprocessing import MultiLabelBinarizer
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
+DATA_DIR = ROOT.parent / "data"
 REPORT = DATA_DIR / "validation" / "report.json"
 CSV_FILES = ("products.csv", "reviews.csv", "ratings.csv")
 
@@ -810,20 +810,29 @@ def advance(frame, text, current_selection=(), products=None, *, product_names=N
 
 MODEL_ID = "Helsinki-NLP/opus-mt-en-ar"
 MODEL_REVISION = "03087980e8ce753d64b3248ed0a912444545b840"
-LOCAL_MODEL = Path(os.environ.get("BUY_TRANSLATION_MODEL", ROOT / "resources" / "translation_model"))
-LOCAL_MODEL_BIG = Path(os.environ.get("BUY_TRANSLATION_MODEL_BIG", ROOT / "resources" / "translation_model_big"))
+LOCAL_MODEL = Path(os.environ.get("BUY_TRANSLATION_MODEL", ROOT.parent / "models" / "translation_model"))
+LOCAL_MODEL_BIG = Path(os.environ.get("BUY_TRANSLATION_MODEL_BIG", ROOT.parent / "models" / "translation_model_big"))
 LOCK = Lock()
 
 @lru_cache(maxsize=1)
 def load_translation_model(path):
     import torch
-    from transformers import MarianMTModel, MarianTokenizer
+    from safetensors.torch import load as load_safetensors
+    from transformers import MarianConfig, MarianMTModel, MarianTokenizer
 
-    if not (path / "config.json").is_file():
-        raise FileNotFoundError("Restore the local translation checkpoint from the project package.")
+    if not (path / "config.json").is_file() or not (path / "model.safetensors").is_file():
+        raise FileNotFoundError("Restore the translation checkpoint with run.cmd model.")
     torch.set_num_threads(min(torch.get_num_threads(), 4))
     tokenizer = MarianTokenizer.from_pretrained(path, local_files_only=True)
-    model = MarianMTModel.from_pretrained(path, local_files_only=True)
+    model = MarianMTModel(MarianConfig.from_pretrained(path, local_files_only=True))
+    # Read into memory to avoid the Windows memory-mapping failure in some Torch builds.
+    state = load_safetensors((path / "model.safetensors").read_bytes())
+    result = model.load_state_dict(state, strict=False)
+    allowed = {"model.encoder.embed_tokens.weight", "model.decoder.embed_tokens.weight",
+               "model.encoder.embed_positions.weight", "model.decoder.embed_positions.weight", "lm_head.weight"}
+    if result.unexpected_keys or set(result.missing_keys) - allowed:
+        raise ValueError("The translation checkpoint does not match the model configuration.")
+    model.tie_weights()
     model.eval()
     return tokenizer, model
 

@@ -32,7 +32,7 @@ def model_url(product):
 
 @st.cache_data(show_spinner=False)
 def picture(product_id):
-    path = ROOT / "resources" / "product_images" / f"{product_id}.jpg"
+    path = ROOT.parent / "assets" / "product_images" / f"{product_id}.jpg"
     if path.is_file():
         return "data:image/jpeg;base64," + base64.b64encode(path.read_bytes()).decode("ascii")
     return ""
