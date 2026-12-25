@@ -38,7 +38,7 @@ Setup installs dependencies into a local virtual environment and downloads the a
 
 For the original version, run the same commands inside `Original`. Its default port is 8501.
 
-To select a different port, run `.\run.cmd 8505` without the leading space. To restore the translation model, run `.\run.cmd model` without the leading space.
+To select a different port, run `.\run.cmd 8505` from the version folder. To restore the translation model, run `.\run.cmd model` from the version folder.
 
 ## Gemini
 
