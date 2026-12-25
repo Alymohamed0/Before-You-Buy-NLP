@@ -94,6 +94,20 @@ From the Updated folder, run the following with the shared environment. Full eva
 
 The evaluation prints the results. The saved metrics and split files are the reference for the table above. The seed value 2026 controls reproducibility and does not establish a paper publication date.
 
+## Project research manuscript
+
+The team manuscript [Headphone Sentiment Study (PDF)](reports/research/Headphone_Sentiment_Study.pdf) explains the experiment, the baseline, the updated pipeline, held-out results and limitations. The [editable manuscript](reports/research/Headphone_Sentiment_Study.md) contains the same study.
+
+| Paper section | Implementation |
+| --- | --- |
+| Data and labels | dataset() in [sentiment.py](Updated/resources/sentiment.py) |
+| Features and classifier | make_pipeline(), paper_tokens(), document_cues() |
+| Brand split and evaluation | load_split(), evaluate(), finish_evaluation(), paired_interval() |
+| Application | fit_deployed() and the Review sentiment screen in [app.py](Updated/app.py) |
+| Study notebook | [Updated notebook, Section 2](Updated/Before_You_Buy_Upgrade.ipynb) |
+
+The manuscript is an original course-project draft prepared in 2026. It has not been peer reviewed or published. If the instructor requires an independently published 2026 paper for double bonus, this draft does not establish eligibility. The results in the manuscript were checked by retraining the three reported models on the fixed split.
+
 ## Audio Scout and Gemini
 
 Gemini is optional. Set GEMINI_API_KEY in the environment before launching to enable live answers and translation in both versions. Updated also supports the existing local Gemini configuration on this PC. In the assistant, select models and ask “How are the calls?”, then “What do you think?” The follow-up uses the same displayed excerpts and model context. Local review retrieval remains available without Gemini. Audio Scout introduces itself when the assistant opens, uses the selected models and recent conversation to interpret follow-ups, and cites review or listing sources for product claims. It can explain app features and headphone concepts. Live prices and stock are outside the catalog.
