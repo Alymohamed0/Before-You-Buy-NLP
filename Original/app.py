@@ -309,6 +309,30 @@ def assistant_sources(catalog, state, question):
     ]
 
 
+def followup_sources(catalog, state, messages):
+    """Keep the last displayed evidence for each requested model and topic."""
+    saved = {}
+    for _, previous, sources, _ in reversed(messages):
+        if previous.intent not in ("evidence", "opinion"):
+            continue
+        for product, topic, item in sources:
+            if product in state.products and (not state.issues or topic in state.issues):
+                saved.setdefault((product, topic), []).append(item)
+        if saved:
+            break
+    result = []
+    for product in state.products:
+        topics = state.issues or tuple(topic for key, topic in saved if key == product and topic)
+        if not topics:
+            topics = ("mic", "battery", "comfort", "sound")
+        for topic in topics:
+            items = saved.get((product, topic))
+            if items is None:
+                items = catalog.topic_examples(product, topic, limit=1)
+            result.extend((product, topic, item) for item in items)
+    return result
+
+
 def show_assistant(catalog):
     def topic_label(issue):
         return ISSUES[issue][1] if issue else "Buyer review"
@@ -334,14 +358,20 @@ def show_assistant(catalog):
         selection = tuple(choices)
         prior = st.session_state.get("frame", Frame())
         if st.session_state.get("chat_basis") != selection:
-            prior = Frame(selection, prior.issues, prior.intent)
+            prior = Frame(selection)
         names = {key: model_name(product) for key, product in catalog.products.items()}
         state = advance(prior, prompt, selection, catalog.products, product_names=names)
         st.session_state.chat_basis = selection
         st.session_state.frame = state
-        sources = assistant_sources(catalog, state, prompt)
+        sources = (followup_sources(catalog, state, messages) if state.intent == "opinion"
+                   else assistant_sources(catalog, state, prompt))
 
-        if state.intent == "details":
+        if state.intent == "opinion":
+            summary = summarize_reviews([
+                (names[product], topic_label(topic), unescape(item.text))
+                for product, topic, item in sources
+            ], source_kind="opinion", question=prompt.strip())
+        elif state.intent == "details":
             summary = summarize_reviews([
                 (names[key], "Catalog listing", catalog_details(catalog.products[key]) + "\n" +
                  unescape(catalog.products[key]["specs"])[:2400])
@@ -392,6 +422,8 @@ def show_assistant(catalog):
             if not sources:
                 st.write("I couldn’t find a buyer review that answers this. Try a feature or use case such as calls, commuting or exercise.")
                 continue
+            if state.intent == "opinion" and not summary:
+                st.write("An opinion is unavailable right now. The excerpts below describe individual experiences.")
             if summary:
                 st.caption("Gemini summary of the excerpts below")
                 st.text(summary)

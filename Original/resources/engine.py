@@ -695,6 +695,18 @@ MODEL_ORDINALS = (
 )
 
 
+
+def contextual_opinion(text):
+    """Recognize short requests for a judgment or explanation of prior evidence."""
+    literal = normalize_arabic(text).strip(" .?!،؟")
+    return bool(re.search(
+        r"\b(?:what do you think|what(?:'s| is) your (?:opinion|take)|your (?:opinion|thoughts)|"
+        r"give me your (?:opinion|thoughts)|would you recommend|which (?:one|model) would you (?:pick|choose)|"
+        r"are (?:they|these|those|both) (?:good|worth it)|what does that mean|tell me more)\b",
+        literal,
+    ) or literal == "why" or re.search(r"(?:ايه رايك|رايك ايه|ما رايك|قول رايك|تنصح بيها|تنصح بيهم|تختار انهي|يعني ايه الكلام ده|ليه)", literal))
+
+
 def advance(frame, text, current_selection=(), products=None, *, product_names=None):
     reference = tuple(current_selection) or frame.products
     subjects = frame.products or reference
@@ -714,9 +726,11 @@ def advance(frame, text, current_selection=(), products=None, *, product_names=N
                 subjects = reference[index:index + 1]
                 break
     requested_topics = tuple(mentioned_issues(literal))
+    if subjects and contextual_opinion(text):
+        return Frame(subjects, requested_topics or (frame.issues if subjects == frame.products else ()), "opinion")
     follow_up = bool(re.search(r"\b(?:what about|how about|the (?:first|second)|both models|same one)\b", literal))
     issues = requested_topics or (frame.issues if follow_up else ())
-    intent = frame.intent
+    intent = "evidence"
     if re.search(r"\b(?:price|pricing|cost|in stock|availability|buy now)\b", literal):
         intent = "availability"
     elif re.search(r"\b(?:data source|dataset|catalog overview|how many (?:models|reviews|products)|what can you do|how to use)\b", literal):
@@ -899,8 +913,14 @@ def summarize_reviews(sources, *, source_kind='reviews', question=''):
     ]}, ensure_ascii=False)
     instructions = {
         "reviews": (
-            "Summarize the headphone review excerpts in plain language. Distinguish individual experiences. "
+            "Answer the question directly from the headphone review excerpts. Distinguish individual experiences. "
             "Avoid claims about commonness, reliability, official specifications or a better overall product."
+        ),
+        "opinion": (
+            "Give a cautious, direct opinion based on the supplied buyer excerpts. Explain the trade-offs, "
+            "distinguish individual experiences, and ask about priorities if needed. "
+            "Do not claim that a few reviews establish overall reliability or superiority. "
+            "Answer in the question’s language."
         ),
         "catalog": (
             "Summarize the supplied headphone catalog records in plain language. Attribute specifications "

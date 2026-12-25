@@ -740,6 +740,18 @@ def conversation_mode(text):
     return next((mode for mode, pattern in SMALL_TALK.items() if re.fullmatch(pattern, literal)), "")
 
 
+
+def contextual_opinion(text):
+    """Recognize short requests for a judgment or explanation of prior evidence."""
+    literal = normalize_arabic(text).strip(" .?!،؟")
+    return bool(re.search(
+        r"\b(?:what do you think|what(?:'s| is) your (?:opinion|take)|your (?:opinion|thoughts)|"
+        r"give me your (?:opinion|thoughts)|would you recommend|which (?:one|model) would you (?:pick|choose)|"
+        r"are (?:they|these|those|both) (?:good|worth it)|what does that mean|tell me more)\b",
+        literal,
+    ) or literal == "why" or re.search(r"(?:ايه رايك|رايك ايه|ما رايك|قول رايك|تنصح بيها|تنصح بيهم|تختار انهي|يعني ايه الكلام ده|ليه)", literal))
+
+
 def advance(frame, text, current_selection=(), products=None, *, product_names=None):
     reference = tuple(current_selection) or frame.products
     subjects = frame.products or reference
@@ -783,6 +795,8 @@ def advance(frame, text, current_selection=(), products=None, *, product_names=N
 
     topics = tuple(mentioned_issues(literal))
     usage = requested_use_cases(literal)
+    if subjects and contextual_opinion(text) and not usage:
+        return Frame(subjects, topics or (frame.issues if subjects == frame.products else ()), "opinion")
     follow_up = model_reference or bool(re.search(r"\b(?:what about|how about|same one|طب بالنسبه)\b", literal))
     issues = topics or (frame.issues if follow_up and not usage else ())
     if re.search(r"\b(?:price|pricing|cost|in stock|availability|buy now|السعر|سعر|بكام)\b", literal):
@@ -1007,6 +1021,11 @@ def summarize_reviews(sources, *, source_kind='reviews', question='', selected_m
         "reviews": (
             "Summarize the headphone review excerpts in plain language. Distinguish individual experiences. "
             "Avoid claims about commonness, reliability, official specifications or a better overall product."
+        ),
+        "opinion": (
+            "Give a direct, cautious judgment about the specific models and topic discussed. "
+            "Explain the trade-offs supported by the excerpts and distinguish personal experiences. "
+            "If evidence is limited, say so. Do not invent an overall winner or reliability claims."
         ),
         "mixed": (
             "Answer the headphone question directly, starting with the useful finding. Use buyer reviews for experience "

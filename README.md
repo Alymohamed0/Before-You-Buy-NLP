@@ -49,13 +49,14 @@ Project and team PDFs are in [reports](reports).
 
 Original contains the course comparison, search, recommendations, translation and assistant. Updated adds the three-class sentiment pipeline and its Streamlit screen. Section 2 of the Updated notebook trains and evaluates the bonus against the baseline on held-out brands. The selected configuration comes from development folds.
 
-Gemini is optional. Set your own GEMINI_API_KEY in the environment before launching to enable live answers and translation. Local review retrieval remains available without it.
+Gemini is optional. Set GEMINI_API_KEY in the environment before launching to enable live answers and translation in both versions. Updated also supports the existing local Gemini configuration on this PC. In the assistant, select models and ask “How are the calls?”, then “What do you think?” The follow-up uses the same displayed excerpts and model context. Local review retrieval remains available without Gemini.
 
 ## Checks
 
 From Updated, use the shared virtual environment if setup created it:
 
 ~~~powershell
+..\.venv\Scripts\python.exe -m tests.verify_grounding
 ..\.venv\Scripts\python.exe -m tests.verify_assistant
 ..\.venv\Scripts\python.exe -m tests.verify_release
 ~~~
