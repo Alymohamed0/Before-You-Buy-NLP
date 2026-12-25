@@ -29,3 +29,7 @@ If Gemini is unavailable, the first local Arabic translation downloads the [Hels
 - The evaluation and team assignments are in the two PDFs.
 - The original Electronics Parquet files are available from the [pinned source snapshot](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/tree/758b2e8f09ca2239eeac8fb9cd9ea83d19785f7a).
 
+
+## Notebook study guide
+
+The version notebook contains the model code and interface definitions in eight named sections. Run cells in order from this folder. Section 2 contains classification. The sentiment bonus is available only in Updated. The Streamlit interface runs separately with run.cmd.

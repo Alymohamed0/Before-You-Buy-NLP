@@ -51,6 +51,23 @@ $env:BUY_GEMINI_API_KEY = Read-Host 'Gemini API key' -MaskInput
 
 The app can use local review retrieval and translation when Gemini is unavailable. Gemini requests send the question and selected product information or public review excerpts to the service.
 
+## Notebook study guide
+
+Each version has one notebook containing its model implementations, evaluation functions and Streamlit interface definitions. The notebook does not import the project's Python modules. Run it from its version folder to load the bundled data and resources. The app remains available through app.py and run.cmd.
+
+| Section | Member | Responsibility |
+| --- | --- | --- |
+| 1 | Abdo | Data preparation |
+| 2 | Osama | Classification and evaluation, plus the sentiment bonus in Updated |
+| 3 | Ahmed | Boolean and ranked retrieval |
+| 4 | Nour | Recommendations |
+| 5 | Abdullah | Translation |
+| 6 | Mahmoud Allam | Dialogue state and follow-ups |
+| 7 | Ali | AI answers and integrated comparison |
+| 8 | Mahmoud Yousry | Streamlit interface |
+
+The Updated notebook trains and evaluates the selected bonus pipeline inside Section 2. The optional full search repeats all development folds. The Original notebook has no sentiment bonus.
+
 ## Before and after the bonus
 
 | Area | Original | Updated |
@@ -59,7 +76,7 @@ The app can use local review retrieval and translation when Gemini is unavailabl
 | Classification | Topic and complaint analysis for review evidence | Adds three-class whole-review sentiment: positive, neutral and negative |
 | Text features | Course methods include word TF-IDF for classification and retrieval | Bonus experiment combines word and character TF-IDF with sentence polarity and contrast cues |
 | Training | Original course models | Bonus experiment uses class-weighted logistic regression and compares it with unweighted and weighted word-only baselines |
-| Evaluation | Course checks and existing review audits | Section 9 adds fixed brand-held-out testing, grouped development folds, per-class metrics and confusion matrices |
+| Evaluation | Course checks and existing review audits | Section 2 adds fixed brand-held-out testing, grouped development folds, per-class metrics and confusion matrices |
 
 The bonus experiment uses star ratings as proxy sentiment labels. On 2,031 held-out reviews, macro-F1 rises from 57.04% for the paper-style baseline to 63.91% for the selected pipeline. Accuracy moves from 82.03% to 80.90%. Class weighting alone reaches 63.17% macro-F1, so the incremental gain from the additional features remains uncertain.
 
@@ -77,7 +94,7 @@ The Updated pipeline adapts the word TF-IDF and logistic regression baseline fro
 
 The test set contains 2,031 reviews from seven brands held out of training. Macro-F1 improves by 6.86 percentage points over the unweighted baseline. Accuracy decreases by 1.13 points. The additional 0.74-point gain over class weighting alone has a paired 95% interval of −1.49 to +4.86 points. Neutral sentiment remains the hardest class.
 
-Read [Section 9 of the upgraded notebook](Updated/Before_You_Buy_Upgrade.ipynb), [the measured results](Updated/data/validation/upgrade_sentiment.json) and [the fixed brand splits](Updated/data/validation/upgrade_sentiment_split.json).
+Read [the bonus pipeline in Section 2 of the upgraded notebook](Updated/Before_You_Buy_Upgrade.ipynb), [the measured results](Updated/data/validation/upgrade_sentiment.json) and [the fixed brand splits](Updated/data/validation/upgrade_sentiment_split.json).
 
 Research reference — Eman Daraghmi and Noora Zyadeh, *Sentiment Classification of Amazon Product Reviews Based on Machine and Deep Learning Techniques: A Comparative Study*, Future Internet, 7 March 2026. [Published paper](https://doi.org/10.3390/fi18030138).
 

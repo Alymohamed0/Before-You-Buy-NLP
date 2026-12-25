@@ -61,3 +61,7 @@ Reproduce the complaint classification audit with `python -m resources.complaint
 From the project folder, use the same environment as the app and run `python -m resources.verify_release`. With the setup environment, run `.\.venv\Scripts\python.exe -m resources.verify_release` in PowerShell. The check exercises comparison source matching, rating filters, photos, search, assistant state, local translation and invalid input.
 
 Run `python -m resources.verify_assistant` to check selected-model context, follow-ups, changed selections and the local fallback without an API call.
+
+## Notebook study guide
+
+The version notebook contains the model code and interface definitions in eight named sections. Run cells in order from this folder. Section 2 contains classification and the executable bonus sentiment training and evaluation. The Streamlit interface runs separately with run.cmd.
