@@ -45,9 +45,56 @@ Project and team PDFs are in [reports](reports).
 | 7 | Ali | AI answers and integration |
 | 8 | Mahmoud Yousry | Streamlit interface in app.py |
 
-## Original and Updated
+## Original vs Updated
 
-Original contains the course comparison, search, recommendations, translation and assistant. Updated adds the three-class sentiment pipeline and its Streamlit screen. Section 2 of the Updated notebook trains and evaluates the bonus against the baseline on held-out brands. The selected configuration comes from development folds.
+Both versions use the same headphone catalog, reviews, product photos and Arabic translation resources. Both include comparison, search, recommendations and Audio Scout. The Updated version keeps these features and adds a separate review-sentiment workflow.
+
+| Area | Original | Updated |
+| --- | --- | --- |
+| Course application | Compare models and review topics, search, recommend alternatives, translate reviews and chat | Keeps the same application features |
+| Sentiment screen | Not included | Review sentiment screen accepts English text and predicts Negative, Neutral or Positive |
+| Bonus implementation | No three-class sentiment pipeline | Feature experiments, grouped evaluation, selected pipeline and prediction in Streamlit |
+| Study notebook | [Original notebook](Original/Before_You_Buy.ipynb) | [Updated notebook](Updated/Before_You_Buy_Upgrade.ipynb), with the bonus in Section 2 |
+
+## Bonus — improving the sentiment pipeline
+
+The bonus is implemented in [Updated/resources/sentiment.py](Updated/resources/sentiment.py) and exposed through the **Review sentiment** screen. It predicts the overall tone of a review from its text. Ratings provide training labels only. Ratings below 3 map to Negative, 3 to Neutral, and above 3 to Positive. Explicit star-rating phrases are removed from the text features.
+
+### What changed
+
+1. The **paper-style baseline** uses word TF-IDF with negation handling and logistic regression. It is a local approximation of the preprocessing approach, not a reproduction of a published result.
+2. The **updated pipeline** adds character n-gram TF-IDF, VADER sentiment cues for the whole review and individual clauses, and balanced class weights. Character features help with spelling variation. Clause cues help represent reviews containing both praise and criticism.
+3. Candidate configurations are compared using four development folds grouped by brand. The configuration with the highest development macro-F1 is selected before evaluation on the held-out brands. The app fits the selected model on development data only.
+
+### Held-out results
+
+The dataset contains 9,626 source reviews. After cleaning and deduplication, 9,622 were usable. Development used 7,591 reviews. The held-out test used 2,031 reviews from 7 brands and 13 products.
+
+| Model | Test accuracy | Test macro-F1 | Macro precision | Macro recall |
+| --- | ---: | ---: | ---: | ---: |
+| Paper-style baseline | 82.03% | 57.04% | 71.33% | 55.04% |
+| Balanced word baseline | 79.71% | 63.17% | 62.29% | 64.23% |
+| Updated, all features + class weights | 80.90% | 63.91% | 63.01% | 65.07% |
+
+The updated model improves macro-F1 by **6.86 percentage points** over the paper-style baseline. Accuracy decreases by 1.13 points. Macro-F1 gives each class equal weight, which matters because Positive reviews are much more frequent. Neutral remains difficult, with test F1 of 30.33%.
+
+The brand-bootstrap 95% interval for the macro-F1 gain over the paper-style baseline is approximately 2.38 to 12.34 points. Against the balanced word baseline, the gain is 0.74 points and its interval is approximately -1.49 to 4.86 points. The evidence for an advantage over that stronger baseline is therefore inconclusive.
+
+### Reproduce and inspect
+
+- [Saved metrics and confusion matrices](data/validation/upgrade_sentiment.json)
+- [Fixed brand split and development folds](data/validation/upgrade_sentiment_split.json)
+- [Updated notebook](Updated/Before_You_Buy_Upgrade.ipynb), Section 2, contains the training and evaluation steps.
+
+From the Updated folder, run the following with the shared environment. Full evaluation trains multiple models and can take time.
+
+~~~powershell
+..\.venv\Scripts\python.exe -m resources.sentiment
+~~~
+
+The evaluation prints the results. The saved metrics and split files are the reference for the table above. The seed value 2026 controls reproducibility and does not establish a paper publication date.
+
+## Audio Scout and Gemini
 
 Gemini is optional. Set GEMINI_API_KEY in the environment before launching to enable live answers and translation in both versions. Updated also supports the existing local Gemini configuration on this PC. In the assistant, select models and ask “How are the calls?”, then “What do you think?” The follow-up uses the same displayed excerpts and model context. Local review retrieval remains available without Gemini. Audio Scout introduces itself when the assistant opens, uses the selected models and recent conversation to interpret follow-ups, and cites review or listing sources for product claims. It can explain app features and headphone concepts. Live prices and stock are outside the catalog.
 
