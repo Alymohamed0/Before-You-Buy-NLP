@@ -51,6 +51,20 @@ $env:BUY_GEMINI_API_KEY = Read-Host 'Gemini API key' -MaskInput
 
 The app can use local review retrieval and translation when Gemini is unavailable. Gemini requests send the question and selected product information or public review excerpts to the service.
 
+## Before and after the bonus
+
+| Area | Original | Updated |
+| --- | --- | --- |
+| Application | Headphone comparison, review search, recommendations and assistant | Keeps these features and adds a **Review sentiment** screen |
+| Classification | Topic and complaint analysis for review evidence | Adds three-class whole-review sentiment: positive, neutral and negative |
+| Text features | Course methods include word TF-IDF for classification and retrieval | Bonus experiment combines word and character TF-IDF with sentence polarity and contrast cues |
+| Training | Original course models | Bonus experiment uses class-weighted logistic regression and compares it with unweighted and weighted word-only baselines |
+| Evaluation | Course checks and existing review audits | Section 9 adds fixed brand-held-out testing, grouped development folds, per-class metrics and confusion matrices |
+
+The bonus experiment uses star ratings as proxy sentiment labels. On 2,031 held-out reviews, macro-F1 rises from 57.04% for the paper-style baseline to 63.91% for the selected pipeline. Accuracy moves from 82.03% to 80.90%. Class weighting alone reaches 63.17% macro-F1, so the incremental gain from the additional features remains uncertain.
+
+The paper-style baseline is reproduced within the bonus experiment on the same split as the upgrade. The original app's complaint detector is a separate task, and its scores are not directly comparable to these sentiment scores.
+
 ## Bonus upgrade
 
 The Updated pipeline adapts the word TF-IDF and logistic regression baseline from a **2026** Amazon review sentiment study. The experiment adds character n-grams, sentence polarity and contrast cues, and class weighting. The notebook compares the baseline, a class-weighted control and the selected configuration.
