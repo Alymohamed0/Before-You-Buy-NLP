@@ -317,7 +317,7 @@ def followup_sources(catalog, state, messages):
     """Keep the last displayed evidence for each requested model and topic."""
     saved = {}
     for _, previous, sources, _ in reversed(messages):
-        if previous.intent not in ("evidence", "opinion"):
+        if previous.intent not in ("evidence", "opinion", "context"):
             continue
         for product, topic, item in sources:
             if product in state.products and (not state.issues or topic in state.issues):
@@ -440,14 +440,16 @@ def show_assistant(catalog):
         st.session_state.chat_basis = selection
         if state.intent not in CHAT_REPLIES and state.intent != "general":
             st.session_state.frame = state
-        sources = (followup_sources(catalog, state, messages) if state.intent == "opinion"
+        sources = (followup_sources(catalog, state, messages) if state.intent in ("opinion", "context")
                    else assistant_sources(catalog, state, prompt))
 
         summary = ""
         if state.intent == "general" and not headphone_explanation(prompt):
             with st.spinner("Answering…"):
-                summary = answer_general_question(prompt.strip())
-        elif state.intent in ("evidence", "details", "priority", "opinion"):
+                summary = answer_general_question(
+                    prompt.strip(), selected_models=[names[key] for key in selection],
+                    conversation=[{"question": q, "answer": answer[:700]} for q, _, _, answer in messages[-4:]])
+        elif state.intent in ("evidence", "details", "priority", "opinion", "context"):
             listings = assistant_listing_sources(catalog, state.products)
             evidence = [(names[product], topic_label(topic), unescape(item.text))
                         for product, topic, item in sources]
@@ -458,10 +460,15 @@ def show_assistant(catalog):
             ]
             with st.spinner("Preparing an answer…"):
                 summary = summarize_reviews(evidence if state.intent == "opinion" else evidence + listings,
-                    source_kind="catalog" if state.intent == "details" else "opinion" if state.intent == "opinion" else "mixed",
+                    source_kind="catalog" if state.intent == "details" else state.intent if state.intent in ("opinion", "context") else "mixed",
                     question=prompt.strip(), selected_models=[names[key] for key in selection],
                     conversation=history)
         messages.append((prompt.strip(), state, sources, summary))
+
+    with st.chat_message("assistant"):
+        st.write("Hi, I’m Audio Scout! I can compare your selected headphones, explain their features, "
+                 "summarize buyer reviews, suggest alternatives and help you choose. "
+                 "Select up to two models and ask me anything about them or the app.")
 
     for turn, (question, state, sources, summary) in enumerate(messages):
         with st.chat_message("user"):
@@ -545,8 +552,7 @@ def show_assistant(catalog):
                 source = f"[{number}] " if summary or listing_answer else ""
                 st.markdown(f"**{source}{model_name(catalog.products[product])} · {topic_label(issue)}**")
                 evidence_card(item, catalog, f"chat_{turn}_{product}_{issue}")
-
-            if summary or listing_answer:
+            if (summary and state.intent != "opinion") or listing_answer:
                 with st.expander("Product listing sources"):
                     for number, key in enumerate(state.products, len(sources) + 1):
                         product = catalog.products[key]

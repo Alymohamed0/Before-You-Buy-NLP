@@ -17,6 +17,7 @@ from resources.engine import (
     ROOT,
     TranslationSetupError,
     advance,
+    answer_general_question,
     summarize_reviews,
     translate_for_app,
 )
@@ -313,7 +314,7 @@ def followup_sources(catalog, state, messages):
     """Keep the last displayed evidence for each requested model and topic."""
     saved = {}
     for _, previous, sources, _ in reversed(messages):
-        if previous.intent not in ("evidence", "opinion"):
+        if previous.intent not in ("evidence", "opinion", "context"):
             continue
         for product, topic, item in sources:
             if product in state.products and (not state.issues or topic in state.issues):
@@ -363,31 +364,52 @@ def show_assistant(catalog):
         state = advance(prior, prompt, selection, catalog.products, product_names=names)
         st.session_state.chat_basis = selection
         st.session_state.frame = state
-        sources = (followup_sources(catalog, state, messages) if state.intent == "opinion"
+        sources = (followup_sources(catalog, state, messages) if state.intent in ("opinion", "context")
                    else assistant_sources(catalog, state, prompt))
 
-        if state.intent == "opinion":
-            summary = summarize_reviews([
+        history = [{"question": q, "resolved_models": [names.get(k, k) for k in previous.products],
+                    "answer": answer[:700]} for q, previous, _, answer in messages[-4:]]
+        def grounded_summary(records, **kwargs):
+            return summarize_reviews(records, selected_models=[names[key] for key in selection],
+                                     conversation=history, **kwargs)
+
+        if state.intent == "general":
+            summary = answer_general_question(prompt.strip(), selected_models=[names[key] for key in selection],
+                conversation=[{"question": q, "answer": answer[:700]} for q, _, _, answer in messages[-4:]])
+        elif state.intent in ("opinion", "context"):
+            records = [
                 (names[product], topic_label(topic), unescape(item.text))
                 for product, topic, item in sources
-            ], source_kind="opinion", question=prompt.strip())
+            ]
+            if state.intent == "context":
+                records += [(names[key], "Catalog listing", catalog_details(catalog.products[key]) + "\n" +
+                             unescape(catalog.products[key]["specs"])[:2400]) for key in state.products]
+            summary = grounded_summary(records, source_kind=state.intent, question=prompt.strip())
         elif state.intent == "details":
-            summary = summarize_reviews([
+            summary = grounded_summary([
                 (names[key], "Catalog listing", catalog_details(catalog.products[key]) + "\n" +
                  unescape(catalog.products[key]["specs"])[:2400])
                 for key in state.products
             ], source_kind="catalog", question=prompt.strip())
         else:
-            summary = summarize_reviews([
+            summary = grounded_summary([
                 (names[product], topic_label(topic), unescape(item.text))
                 for product, topic, item in sources
             ], question=prompt.strip())
         messages.append((prompt.strip(), state, sources, summary))
 
+    with st.chat_message("assistant"):
+        st.write("Hi, I’m Audio Scout! I can compare your selected headphones, explain their features, "
+                 "summarize buyer reviews, suggest alternatives and help you choose. "
+                 "Select up to two models and ask me anything about them or the app.")
+
     for turn, (question, state, sources, summary) in enumerate(messages):
         with st.chat_message("user"):
             st.text(question)
         with st.chat_message("assistant"):
+            if state.intent == "general":
+                st.write(summary or "I can help with headphones and the Before You Buy app. What would you like to know?")
+                continue
             if state.intent == "catalog":
                 st.write(f"This catalog contains {len(catalog.products):,} headphone and earbud models, "
                          f"{catalog.review_count:,} buyer reviews and {catalog.rating_count:,} shared-buyer ratings.")
@@ -436,6 +458,11 @@ def show_assistant(catalog):
                 source = f"[{number}] " if summary else ""
                 st.markdown(f"**{source}{model_name(catalog.products[product])} · {topic_label(issue)}**")
                 evidence_card(item, catalog, f"chat_{turn}_{product}_{issue}")
+            if state.intent == "context" and summary:
+                for number, key in enumerate(state.products, len(sources) + 1):
+                    with st.expander(f"[{number}] Listing · {model_name(catalog.products[key])}"):
+                        st.write(catalog_details(catalog.products[key]))
+                        st.text(unescape(catalog.products[key]["specs"]))
 
 
 # Interface styles

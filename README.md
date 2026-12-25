@@ -49,7 +49,7 @@ Project and team PDFs are in [reports](reports).
 
 Original contains the course comparison, search, recommendations, translation and assistant. Updated adds the three-class sentiment pipeline and its Streamlit screen. Section 2 of the Updated notebook trains and evaluates the bonus against the baseline on held-out brands. The selected configuration comes from development folds.
 
-Gemini is optional. Set GEMINI_API_KEY in the environment before launching to enable live answers and translation in both versions. Updated also supports the existing local Gemini configuration on this PC. In the assistant, select models and ask “How are the calls?”, then “What do you think?” The follow-up uses the same displayed excerpts and model context. Local review retrieval remains available without Gemini.
+Gemini is optional. Set GEMINI_API_KEY in the environment before launching to enable live answers and translation in both versions. Updated also supports the existing local Gemini configuration on this PC. In the assistant, select models and ask “How are the calls?”, then “What do you think?” The follow-up uses the same displayed excerpts and model context. Local review retrieval remains available without Gemini. Audio Scout introduces itself when the assistant opens, uses the selected models and recent conversation to interpret follow-ups, and cites review or listing sources for product claims. It can explain app features and headphone concepts. Live prices and stock are outside the catalog.
 
 ## Checks
 

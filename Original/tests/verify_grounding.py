@@ -12,9 +12,16 @@ def main():
         calls.append((instructions, json.loads(text)))
         return "The buyer described their experience with calls [1]."
 
+    records = [("Model A", "Calls", "Calls sound clear."), ("Model B", "Calls", "Calls sound muffled.")]
+    with patch.object(engine, "gemini_answer", side_effect=["Both models sound clear [1].",
+                                                           "Model A sounds clear [1]; Model B sounds muffled [2]."]) as mock:
+        assert "Model B" in engine.summarize_reviews(records, source_kind="opinion", question="Are they good?")
+        assert mock.call_count == 2
+
     with patch.object(engine, "gemini_answer", side_effect=fake_gemini):
         app = AppTest.from_file("app.py", default_timeout=120).run()
         app.get("button_group")[0].set_value("Ask the assistant").run()
+        assert any("Hi, I’m Audio Scout" in item.value for item in app.markdown)
         app.multiselect(key="chat_choices").set_value(["B09KQC7Z4S", "B08DBDSVBC"]).run()
         app.chat_input[0].set_value("How are the calls?").run()
         assert not app.exception
@@ -28,6 +35,19 @@ def main():
             (x["model"], x["topic"], x["excerpt"]) for x in first
         ]
         assert "opinion" in calls[-1][0].lower() or "judgment" in calls[-1][0].lower()
+        for wording in ("so does it good ?", "is it good?", "are they any good?", "so is it worth buying?"):
+            app.chat_input[0].set_value(wording).run()
+            assert not app.exception and app.session_state.frame.intent == "opinion"
+            assert [(x["model"], x["topic"], x["excerpt"]) for x in calls[-1][1]["sources"]] == [
+                (x["model"], x["topic"], x["excerpt"]) for x in first
+            ]
+        app.chat_input[0].set_value("Does it support multipoint?").run()
+        assert not app.exception and app.session_state.frame.intent == "context"
+        assert any(x["topic"] == "Catalog listing" for x in calls[-1][1]["sources"])
+        app.chat_input[0].set_value("How do I use this app?").run()
+        assert not app.exception and calls[-1][1]["question"] == "How do I use this app?"
+        assert calls[-1][1]["selected_models"] == ["Bose QuietComfort 35 II", "Sony WH-1000XM4"]
+        assert "Before You Buy" in calls[-1][0]
         app.chat_input[0].set_value("What about the second model's battery?").run()
         assert not app.exception
         assert app.session_state.frame.products == ("B08DBDSVBC",)
