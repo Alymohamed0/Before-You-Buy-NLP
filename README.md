@@ -96,7 +96,7 @@ The evaluation prints the results. The saved metrics and split files are the ref
 
 ## Project research manuscript
 
-The team manuscript [Headphone Sentiment Study (PDF)](reports/research/Headphone_Sentiment_Study.pdf) explains the experiment, the baseline, the updated pipeline, held-out results and limitations. The [editable manuscript](reports/research/Headphone_Sentiment_Study.md) contains the same study.
+The team manuscript [Headphone Sentiment Study (PDF)](reports/research/Headphone_Sentiment_Study.pdf) explains the experiment, the baseline, the updated pipeline, held-out results and limitations. The [Word document](reports/research/Headphone_Sentiment_Study.docx) and [editable Markdown](reports/research/Headphone_Sentiment_Study.md) contain the same study. Appendices A and B assign a presentation section, code references and a demonstration to each of the eight members.
 
 | Paper section | Implementation |
 | --- | --- |

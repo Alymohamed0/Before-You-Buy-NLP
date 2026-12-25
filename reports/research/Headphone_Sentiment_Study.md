@@ -12,7 +12,7 @@ Headphone reviews often combine praise and criticism, while positive ratings dom
 
 Before You Buy helps users compare headphones through review search, topic evidence and product recommendations. A review can praise sound while criticizing calls or battery life. An overall sentiment label is useful as a compact summary, but it cannot replace topic-specific evidence.
 
-Our research question is whether lightweight text features and balanced training improve three-class sentiment on brands unseen during training. We compare a word-only baseline, a balanced word baseline and a richer pipeline under the same fixed split. The contribution is an application-specific experiment and implementation with transparent limitations.
+Our research question is whether lightweight text features and balanced training improve three-class sentiment on brands unseen during training. We compare a word-only baseline, a balanced word baseline and a richer pipeline under the same fixed split. The contribution is an application-specific experiment and implementation with transparent limitations. Appendices A and B assign the presentation sections to the eight team members.
 
 ## 2. Study scope
 
@@ -95,3 +95,45 @@ Saved evidence is in data/validation/upgrade_sentiment.json and data/validation/
 [3] Amazon Reviews '23. Dataset documentation. https://amazon-reviews-2023.github.io/
 
 **Manuscript status:** Original course-project research manuscript, prepared in 2026. It has not been submitted, peer reviewed or published. No external 2026 publication or acceptance is claimed.
+
+<!-- pagebreak -->
+
+## Appendix A. Presentation guide for members 1-4
+
+These responsibilities follow the project study guide. Each member can explain the listed idea, show its code and describe one example. The sentiment experiment itself is covered in Sections 3-7.
+
+**1. Abdo - Data preparation**
+
+Explain where the product and review tables enter the system, how reviews stay linked to their products, and how the sentiment labels are derived from ratings. Show load_tables() in Updated/resources/engine.py and dataset() in Updated/resources/sentiment.py. Use one review to demonstrate text cleaning and its rating-derived label. Study Sections 3 and 5.
+
+**2. Osama - Classification and the bonus pipeline**
+
+Explain the word-only baseline, the balanced baseline and the added character and VADER features. Show make_pipeline(), document_cues(), evaluate() and paired_interval() in Updated/resources/sentiment.py. Walk through the held-out macro-F1 table and explain why the gain over the balanced baseline is uncertain. Study Sections 4-7.
+
+**3. Ahmed - Search and retrieval**
+
+Explain how Boolean search combines terms and how TF-IDF ranks matching review text. Show BooleanIndex, RankedIndex and Catalog.search() in Updated/resources/engine.py. Demonstrate a query such as battery AND charging, then compare it with a natural-language search. This is an application component described in Sections 1-2.
+
+**4. Nour - Recommendations**
+
+Explain how product descriptions support content similarity and how shared ratings contribute to collaborative similarity. Show Recommender.fit() and Recommender.suggest() in Updated/resources/engine.py. Demonstrate a suggestion for a selected headphone and explain why sparse shared ratings limit confidence. Study the application scope in Sections 1-2.
+
+<!-- pagebreak -->
+
+## Appendix B. Presentation guide for members 5-8
+
+**5. Abdullah - Arabic translation**
+
+Explain how the app translates an English review into Arabic and why negation, model names and quantities matter. Show translate() and translate_for_app() in Updated/resources/engine.py. Demonstrate a short review containing a contrast, such as praise followed by a battery complaint. The translation feature belongs to the shared application scope in Section 2.
+
+**6. Mahmoud Allam - Dialogue state**
+
+Explain how the assistant keeps track of selected models and topics across turns. Show Frame, advance(), contextual_opinion() and contextual_followup() in Updated/resources/engine.py. Demonstrate a question about calls followed by a short question such as "What do you think?" Study Sections 1-2.
+
+**7. Ali - Team leader and AI integration**
+
+Introduce the project and its main user workflow, then explain how Audio Scout receives selected models and review evidence. Show summarize_reviews(), answer_general_question() and gemini_answer() in Updated/resources/engine.py. Demonstrate a grounded answer with source numbers. Close with the headline result and its limitation from Sections 6-8. Ali coordinates the transitions between speakers.
+
+**8. Mahmoud Yousry - Streamlit interface**
+
+Explain how users navigate comparison, search, the assistant and the Updated sentiment screen. Show main(), show_comparison(), show_search(), show_assistant() and show_sentiment() in Updated/app.py. Demonstrate one review prediction and where the output appears. Study Section 2 and the implementation mapping in Section 9.
