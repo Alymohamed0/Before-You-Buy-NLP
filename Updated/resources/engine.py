@@ -697,6 +697,16 @@ MODEL_ORDINALS = (
 )
 
 
+# References to the models selected in the conversation picker.
+SELECTED_MODELS = re.compile(
+    r"\b(?:(?:the|these|those|my|both|selected|chosen|listed)\s+"
+    r"(?:headphones|models|pairs|earbuds)(?:\s+(?:i|we)\s+(?:sent|selected|chose|picked|mentioned))?"
+    r"|(?:models|headphones|pairs|earbuds)\s+(?:i|we)\s+(?:sent|selected|chose|picked|mentioned)"
+    r"|(?:the ones|the models)\s+(?:i|we)\s+(?:sent|selected|chose|picked|mentioned)"
+    r"|(?:tell me about|compare|describe|thoughts on|what about)\s+(?:them|these|those|the selected ones))\b"
+    r"|الموديلات اللي (?:اخترتها|بعتها)|السماعات اللي (?:اخترتها|بعتها)", re.I,
+)
+
 SMALL_TALK = {
     "identity": r"(?:who are you|what is your name|what's your name|اسمك ايه|انت مين|ما اسمك)",
     "greeting": r"(?:hi|hello|hey|good (?:morning|evening)|how are you|how's it going|اهلا|اهلا وسهلا|مرحبا|السلام عليكم|كيف الحال|كيف حالك|ازيك|عامل ايه|صباح الخير|مساء الخير)",
@@ -723,6 +733,10 @@ def requested_use_cases(text):
 def conversation_mode(text):
     literal = re.sub(r"[^\w\s']+", " ", normalize_arabic(text)).strip()
     literal = " ".join(literal.split())
+    # A greeting can precede an identity question in the same turn.
+    identity = re.sub(r"^(?:hi|hello|hey)\s+", "", literal)
+    if re.fullmatch(SMALL_TALK["identity"], identity):
+        return "identity"
     return next((mode for mode, pattern in SMALL_TALK.items() if re.fullmatch(pattern, literal)), "")
 
 
@@ -751,6 +765,9 @@ def advance(frame, text, current_selection=(), products=None, *, product_names=N
     model_reference = bool(named)
     if named:
         subjects = tuple(named[:2])
+    elif reference and SELECTED_MODELS.search(literal):
+        subjects = reference
+        model_reference = True
     elif re.search(r"\b(?:both (?:models|pairs|of them)|compare both|both|الاتنين)\b", literal):
         subjects = reference
         model_reference = True
@@ -776,14 +793,14 @@ def advance(frame, text, current_selection=(), products=None, *, product_names=N
         intent = "alternatives"
     elif not model_reference and re.search(r"\b(?:what (?:is|does|are)|how does|explain|يعني ايه)\s+(?:anc|active noise cancel\w*|bluetooth|multipoint|codec\w*)\b", literal):
         intent = "general"
-    elif re.search(r"\b(?:specs|specifications?|features?|product details|catalog rating|listed battery life|manufacturer|difference between|compare (?:these|them|the two)|مواصفات)\b", literal):
-        intent = "details"
     elif not topics and not usage and re.search(r"\b(?:which (?:one|model|headphones?) (?:is better|should i buy|should i get)|which is better|اي واحد احسن)\b", literal):
         intent = "priority"
+    elif re.search(r"\b(?:specs|specifications?|features?|product details|catalog rating|listed battery life|manufacturer|difference between|compare (?:these|them|the two)|مواصفات)\b", literal):
+        intent = "details"
     elif topics or usage or (issues and follow_up) or re.search(r"\b(?:reviews?|excerpts?)\b", literal):
         intent = "evidence"
     elif model_reference:
-        intent = frame.intent if frame.intent in ("details", "alternatives") else "details"
+        intent = "details"
     else:
         intent = "general"
     return Frame(subjects, issues, intent)
@@ -968,11 +985,12 @@ AUDIO_SCOUT_PROMPT = (
 )
 
 
-def summarize_reviews(sources, *, source_kind='reviews', question=''):
+def summarize_reviews(sources, *, source_kind='reviews', question='', selected_models=(), conversation=()):
     """Summarize numbered public excerpts and require citations to those excerpts."""
     if not sources:
         return ""
-    excerpt_text = json.dumps({"question": question, "sources": [
+    excerpt_text = json.dumps({"question": question, "selected_models_in_order": list(selected_models),
+                               "recent_turns": list(conversation), "sources": [
         {"source": number, "model": model, "topic": topic, "excerpt": excerpt}
         for number, (model, topic, excerpt) in enumerate(sources, 1)
     ]}, ensure_ascii=False)

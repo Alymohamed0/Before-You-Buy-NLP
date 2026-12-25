@@ -43,6 +43,8 @@ $env:BUY_GEMINI_API_KEY = Read-Host 'Gemini API key' -MaskInput
 
 Translation sends the selected public excerpt when you click **Translate to Arabic**. When Gemini is configured, the assistant sends your current question and the selected public excerpts or catalog details. It keeps earlier messages on this computer. It can also summarize the listings for named or selected models. It displays a Gemini summary with numbered sources when available.
 
+The assistant sends the selected model names in picker order, their listing evidence, and up to four recent turns to Gemini for contextual answers. Questions such as “tell me about the models I sent” use the current selection. When Gemini is unavailable, listing highlights remain available locally.
+
 The assistant follows **Section 7**. It uses a dialogue frame to track models, topics and the current task, including review retrieval, listing details and alternatives. Regex and a domain vocabulary extract the slots, and TF-IDF with cosine similarity retrieves the reviews. With a valid API key, Gemini summarizes the evidence. If the request fails or the key is absent, the assistant ranks the local reviews against your actual question. The local [Helsinki Marian checkpoint](https://huggingface.co/Helsinki-NLP/opus-mt-tc-big-en-ar) translates the complete excerpt into Modern Standard Arabic, with headphone terminology disambiguated before translation.
 
 ## Reading the results
@@ -57,3 +59,5 @@ Reproduce the complaint classification audit with `python -m resources.complaint
 ## Verify the release
 
 From the project folder, use the same environment as the app and run `python -m resources.verify_release`. With the setup environment, run `.\.venv\Scripts\python.exe -m resources.verify_release` in PowerShell. The check exercises comparison source matching, rating filters, photos, search, assistant state, local translation and invalid input.
+
+Run `python -m resources.verify_assistant` to check selected-model context, follow-ups, changed selections and the local fallback without an API call.

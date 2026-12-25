@@ -286,6 +286,22 @@ def catalog_details(product):
     return f"{product['format']} · {product['sample_size']:,} sampled reviews · Catalog rating {rating_text}"
 
 
+def listing_highlights(product):
+    """Extract short, attributable feature statements from the listing."""
+    text = unescape(product["specs"])
+    sentences = re.split(r"(?<=[.!?;])\s+|\s+[•|]\s+", text)
+    patterns = (r"battery|playtime|charging|hours", r"noise cancel|noise cancell|isolation|ambient",
+                r"call|microphone|voice|speak.to.chat", r"bluetooth|wireless|connect",
+                r"comfort|weight|fold|ear ?pads|sound|driver")
+    found = []
+    for pattern in patterns:
+        candidates = [sentence.strip() for sentence in sentences
+                      if re.search(pattern, sentence, re.I) and 12 <= len(sentence.strip()) <= 300]
+        if candidates and candidates[0] not in found:
+            found.append(candidates[0])
+    return found[:3]
+
+
 def assistant_sources(catalog, state, question):
     if state.intent != "evidence":
         return []
@@ -313,8 +329,7 @@ CHAT_REPLIES = {
     "help": ("Yes. What’s your question? For example, ask which model is better for calls or what noise cancellation does.",
              "أكيد. إيه سؤالك؟ مثلاً اسألني أنهي موديل أنسب للمكالمات أو إيه هو عزل الضوضاء."),
     "thanks": ("You’re welcome!", "العفو!"),
-    "priority": ("What matters most to you? For example, battery life, calls, comfort, or sound.",
-                 "إيه الأهم بالنسبة لك: البطارية، المكالمات، الراحة، جودة الصوت، ولا حاجة تانية؟"),
+
 }
 
 
@@ -395,7 +410,7 @@ def show_assistant(catalog):
         selection = tuple(choices)
         prior = st.session_state.get("frame", Frame())
         if st.session_state.get("chat_basis") != selection:
-            prior = Frame(selection, prior.issues, prior.intent)
+            prior = Frame(selection)
         names = {key: model_name(product) for key, product in catalog.products.items()}
         state = advance(prior, prompt, selection, catalog.products, product_names=names)
         st.session_state.chat_basis = selection
@@ -407,14 +422,20 @@ def show_assistant(catalog):
         if state.intent == "general" and not headphone_explanation(prompt):
             with st.spinner("Answering…"):
                 summary = answer_general_question(prompt.strip())
-        elif state.intent in ("evidence", "details"):
+        elif state.intent in ("evidence", "details", "priority"):
             listings = assistant_listing_sources(catalog, state.products)
             evidence = [(names[product], topic_label(topic), unescape(item.text))
                         for product, topic, item in sources]
+            history = [
+                {"question": q, "resolved_models": [names.get(k, k) for k in previous_state.products],
+                 "task": previous_state.intent, "answer": answer[:700]}
+                for q, previous_state, _, answer in messages[-4:]
+            ]
             with st.spinner("Preparing an answer…"):
                 summary = summarize_reviews(evidence + listings,
                     source_kind="catalog" if state.intent == "details" else "mixed",
-                    question=prompt.strip())
+                    question=prompt.strip(), selected_models=[names[key] for key in selection],
+                    conversation=history)
         messages.append((prompt.strip(), state, sources, summary))
 
     for turn, (question, state, sources, summary) in enumerate(messages):
@@ -457,14 +478,22 @@ def show_assistant(catalog):
                 st.write("These alternatives are based on product descriptions and available buyer ratings.")
                 alternatives(catalog, state.products, limit=2)
                 continue
-            if state.intent == "details":
+            if state.intent in ("details", "priority"):
                 if summary:
                     st.caption("Gemini answer from product listings")
                     st.text(summary)
+                if state.intent == "priority" and not summary:
+                    st.write("The best choice depends on your priorities. What matters most: calls, comfort, battery or sound?")
                 for number, key in enumerate(state.products, 1):
                     product = catalog.products[key]
                     st.markdown(f"**[{number}] {model_name(product)}**")
                     st.write(catalog_details(product))
+                    if not summary:
+                        highlights = listing_highlights(product)
+                        if highlights:
+                            st.caption("Highlights from the product listing")
+                            for highlight in highlights:
+                                st.write("• " + highlight)
                     with st.expander(f"Listing details for {model_name(product)}"):
                         st.text(unescape(product["specs"]) or "No description in the downloaded listing.")
                         st.link_button("Open Amazon listing", model_url(product))
